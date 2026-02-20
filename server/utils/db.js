@@ -10,7 +10,9 @@ const connection = mysql.createConnection({
 })
 
 connection.connect((error) => {
-    if(error) throw error;
+    if(error) { 
+        console.log(error)
+    }
     console.log('MySQL server connected')
 })
 

@@ -1,6 +1,6 @@
 const bcrypt = require('bcrypt')
 const UserModel = require('../models/user');
-const user = require('../models/user');
+const { signToken } = require('../utils/jwt')
 
 class UserController {
 
@@ -41,14 +41,9 @@ class UserController {
             })
             if(registeredUserId){
                 const userData = await this.model.findById(registeredUserId)
-                req.session.user = {
-                    user_id: userData.id,
-                    username: userData.username,
-                    role: userData.role
-                }
                 res.status(201).json({ 
                     message: 'New user is registered',
-                    session: req.session.user    
+                    user: userData    
                 });
             } else {
                 res.status(404).json({ error: 'Session is not opened' });
@@ -75,14 +70,11 @@ class UserController {
                 })
             }
 
-            req.session.user = {
-                user_id: user.id,
-                username: user.username,
-                role: user.role
-            }
-            res.status(201).json({ 
+            const token = signToken({ id: user.id, username: user.username, role: user.role })
+            res.status(201).json({
                 message: 'Login successful',
-                session: req.session.user   
+                token,
+                user: { id: user.id, username: user.username, role: user.role }
             });
         } catch(error){
             res.status(500).json({ error: error.message });
